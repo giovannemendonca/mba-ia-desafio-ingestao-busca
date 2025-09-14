@@ -18,8 +18,6 @@ for k in ("OPENAI_API_KEY", "DATABASE_URL", "PG_VECTOR_COLLECTION_NAME_OPENAI", 
 
 PDF_PATH = os.getenv("PDF_PATH")
 
-        
-
 def ensure_ingestion(modelo="openai"):
     """Garante que exista ingestão para o modelo, caso contrário, executa a ingestão."""
     
@@ -34,7 +32,6 @@ def ensure_ingestion(modelo="openai"):
     result = store.similarity_search("teste", k=1)
     if not result:
         ingest_pdf(modelo=modelo)
-
 
 def ingest_pdf(modelo="openai"):
     """Ingesta o conteúdo do PDF no banco de dados PostgreSQL usando PGVector."""
@@ -79,8 +76,6 @@ def ingest_pdf(modelo="openai"):
     except Exception as e:
         print(f"Erro durante a ingestão: {e}")
         raise
-
-
 
 def _get_embeddings_and_collection(modelo="openai"):
     """Retorna embeddings e collection_name conforme o modelo escolhido."""

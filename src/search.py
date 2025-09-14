@@ -46,22 +46,14 @@ for k in ("OPENAI_API_KEY", "DATABASE_URL", "PG_VECTOR_COLLECTION_NAME_OPENAI", 
   v = os.getenv(k)
   if not v:
     raise RuntimeError(f"Environment variable {k} is not set")
+  
+
 
 def search_prompt(question=None, modelo="openai"):
     if not question:
         raise ValueError("A pergunta do usuário é obrigatória.")
     
-    
-    if modelo == "openai":
-      embeddings = OpenAIEmbeddings(model=os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small"))
-      llm = ChatOpenAI(model="gpt-5-mini", temperature=0)
-      collection_name = os.getenv("PG_VECTOR_COLLECTION_NAME_OPENAI")
-    elif modelo == "gemini":
-      embeddings = GoogleGenerativeAIEmbeddings(model=os.getenv("GOOGLE_EMBEDDING_MODEL", "gemini-embedding-001"))
-      llm = GoogleGenerativeAI(model="gemini-2.5-flash-lite", temperature=0)
-      collection_name = os.getenv("PG_VECTOR_COLLECTION_NAME_GEMINI")
-    else:
-      raise ValueError("Modelo inválido. Use 'openai' ou 'gemini'.")
+    embeddings, llm, collection_name = _get_embeddings_llm_collection(modelo)
       
     store = PGVector(
         embeddings=embeddings,
@@ -81,8 +73,6 @@ def search_prompt(question=None, modelo="openai"):
         template=PROMPT_TEMPLATE
     )
     
-
-    
     chain = add_context | prompt_template | llm
     
     result = chain.invoke({"pergunta": question})
@@ -91,3 +81,22 @@ def search_prompt(question=None, modelo="openai"):
       return result.content
     else:
       return result
+
+def _get_embeddings_llm_collection(modelo: str):
+    """Retorna embeddings, LLM e nome da collection para o modelo escolhido."""
+    if modelo == "openai":
+        embeddings = OpenAIEmbeddings(
+            model=os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small")
+        )
+        llm = ChatOpenAI(model="gpt-5-mini", temperature=0)
+        collection_name = os.getenv("PG_VECTOR_COLLECTION_NAME_OPENAI")
+    elif modelo == "gemini":
+        embeddings = GoogleGenerativeAIEmbeddings(
+            model=os.getenv("GOOGLE_EMBEDDING_MODEL", "gemini-embedding-001")
+        )
+        llm = GoogleGenerativeAI(model="gemini-2.5-flash-lite", temperature=0)
+        collection_name = os.getenv("PG_VECTOR_COLLECTION_NAME_GEMINI")
+    else:
+        raise ValueError("Modelo inválido. Use 'openai' ou 'gemini'.")
+    
+    return embeddings, llm, collection_name
