@@ -1,13 +1,20 @@
 from search import search_prompt
 
 def main():
-    chain = search_prompt()
-
-    if not chain:
-        print("Não foi possível iniciar o chat. Verifique os erros de inicialização.")
-        return
+    print("Chat iniciado. Digite 'sair' para encerrar.")
     
-    pass
+    while True:
+        pergunta = input("PERGUNTA: ")
+        if pergunta.lower() in ("sair", "exit", "quit"):
+            print("Encerrando o chat.")
+            break
+        
+        try:
+            resposta = search_prompt(pergunta)
+            print(f"RESPOSTA: {resposta}\n")
+            print("-" * 50)
+        except Exception as e:
+            print(f"Erro ao processar a pergunta: {e}\n")
 
 if __name__ == "__main__":
     main()
